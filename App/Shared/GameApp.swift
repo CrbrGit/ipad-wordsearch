@@ -30,6 +30,7 @@ private enum LaunchOption {
     /// Begins with the backup given by the test, or with nothing; `-keeps-data` goes on with what the last launch left.
     static func fill(_ store: Store) {
         guard isTesting, !ProcessInfo.processInfo.arguments.contains("-keeps-data") else { return }
+        if let app = Bundle.main.bundleIdentifier { UserDefaults.standard.removePersistentDomain(forName: app) }
         store.clear()
         if let text = ProcessInfo.processInfo.environment["GAME_DATA"], let backup = try? Backup(file: Data(text.utf8)) { store.merge(backup) }
     }

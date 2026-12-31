@@ -117,6 +117,7 @@ struct PlayScreen: View {
                         if GameOptions.restart(session.game) != nil { Button("Start This Game Over") { ask(.restart) }.accessibilityIdentifier("restart") }
                         Button("New Game") { ask(.again) }.accessibilityIdentifier("new-game")
                     }
+                    .lineLimit(nil).fixedSize(horizontal: false, vertical: true)
                     .padding(20).frame(width: 350)
                 }
         }

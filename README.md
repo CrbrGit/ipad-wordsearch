@@ -7,7 +7,7 @@ Word search for iPad (iPadOS 26 or later), in English and French. No ads, no pur
 - Grid of the day, hints, results and milestones
 - Backup file, the same as that of the web version
 
-| ![A grid](docs/nearly.jpg) | ![The themes](docs/play.jpg) |
+| ![A grid](docs/nearly.jpg) | ![The themes, in French](docs/play.jpg) |
 |---|---|
 
 > **Status:** new. Only tested by its automated tests: the rules on a Mac, the app in the simulator. Not tried yet: a real iPad, VoiceOver, and the system's windows for backup files.
