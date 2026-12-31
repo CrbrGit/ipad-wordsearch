@@ -26,6 +26,14 @@ class Driver: XCTestCase {
         shot.lifetime = .keepAlways
         add(shot)
     }
+    /// The show at the end is really there: with the message at rest, the screen still changes.
+    func keepShow(_ name: String) {
+        sleep(2)
+        let before = XCUIScreen.main.screenshot().pngRepresentation
+        keep(name)
+        usleep(500_000)
+        XCTAssertNotEqual(XCUIScreen.main.screenshot().pngRepresentation, before, "nothing moves on the screen")
+    }
     func element(_ app: XCUIApplication, _ id: String) -> XCUIElement { app.descendants(matching: .any).matching(identifier: id).firstMatch }
     func tap(_ element: XCUIElement, within seconds: TimeInterval = 20) {
         XCTAssert(element.waitForExistence(timeout: seconds), "missing: \(element)")

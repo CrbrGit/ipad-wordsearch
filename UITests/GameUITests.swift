@@ -33,6 +33,7 @@ final class GameUITests: Driver {
         drag(app, 29, 79)
         XCTAssert(element(app, "finish-message").waitForExistence(timeout: 15))
         keep("won")
+        keepShow("won-show")
         tap(app, "again")
         wait("a new grid") { self.pill(app, "found") == "0 of 8 words" }
         tap(app, "back")
