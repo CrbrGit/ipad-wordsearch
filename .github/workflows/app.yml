@@ -35,7 +35,6 @@ jobs:
     env:
       DEVELOPER_DIR: /Applications/Xcode_${{ inputs.oldest && '26.6' || '27.2' }}.app/Contents/Developer
       SIMULATOR_OS: ${{ inputs.oldest && '26.5' || '27.2' }}
-      HOMEBREW_NO_AUTO_UPDATE: "1"
     steps:
       - uses: actions/checkout@v7
       # Starting it takes minutes, so it does that during the build.
@@ -44,7 +43,7 @@ jobs:
         run: |
           xcrun simctl create "iPad Air (3rd generation)" "iPad Air (3rd generation)" "com.apple.CoreSimulator.SimRuntime.iOS-${SIMULATOR_OS//./-}"
           xcrun simctl boot "iPad Air (3rd generation)"
-      - run: command -v xcodegen || brew install --quiet xcodegen
+      - run: scripts/get_xcodegen.sh >> "$GITHUB_PATH"
       - name: Tests of the rules
         run: swift test --package-path Packages/GameCore
       - name: Build and static checks
@@ -76,10 +75,9 @@ jobs:
     timeout-minutes: 20
     env:
       DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
-      HOMEBREW_NO_AUTO_UPDATE: "1"
     steps:
       - uses: actions/checkout@v7
-      - run: command -v xcodegen || brew install --quiet xcodegen
+      - run: scripts/get_xcodegen.sh >> "$GITHUB_PATH"
       - run: scripts/build.sh ipa
       - uses: actions/upload-artifact@v7
         with:
