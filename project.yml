@@ -1,0 +1,57 @@
+# ipa: WordSearch
+name: GameApp
+options:
+  bundleIdPrefix: org.ipadgames
+  deploymentTarget: { iOS: "26.0" }
+  developmentLanguage: en
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
+    SWIFT_EMIT_LOC_STRINGS: YES
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+packages:
+  GameCore: { path: Packages/GameCore }
+targets:
+  GameApp:
+    type: application
+    platform: iOS
+    sources:
+      - App
+      - path: shared/Localizable.xcstrings
+      - path: shared/InfoPlist.xcstrings
+    dependencies:
+      - package: GameCore
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: "Word Search"
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDevelopmentRegion: en
+        CFBundleLocalizations: [en, fr]
+        UILaunchScreen: {}
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        ITSAppUsesNonExemptEncryption: false
+        LSApplicationCategoryType: public.app-category.word-games
+    settings:
+      base:
+        # iPad only. Must be set here: XcodeGen gives each target its own default.
+        TARGETED_DEVICE_FAMILY: "2"
+        PRODUCT_BUNDLE_IDENTIFIER: org.ipadgames.wordsearch
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+  GameUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    dependencies: [{ target: GameApp }]
+    settings: { base: { GENERATE_INFOPLIST_FILE: YES, SWIFT_DEFAULT_ACTOR_ISOLATION: nonisolated } }
+schemes:
+  GameApp:
+    build: { targets: { GameApp: all } }
+    test: { targets: [GameUITests] }

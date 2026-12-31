@@ -1,0 +1,89 @@
+name: App
+
+# Started by hand only.
+on:
+  workflow_dispatch:
+    inputs:
+      tests:
+        description: Run the UI tests
+        type: boolean
+        default: true
+      oldest:
+        description: Test on the oldest target instead, an iPad Air 3 with iPadOS 26
+        type: boolean
+        default: false
+      device:
+        description: Simulator with iPadOS 27
+        type: string
+        default: iPad Pro 13-inch (M5)
+      ipa:
+        description: Also build the unsigned ipa
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: app-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  app:
+    runs-on: ${{ inputs.oldest && 'macos-26' || 'xcode-27' }}
+    timeout-minutes: 20
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_${{ inputs.oldest && '26.6' || '27.2' }}.app/Contents/Developer
+      SIMULATOR_OS: ${{ inputs.oldest && '26.5' || '27.2' }}
+      HOMEBREW_NO_AUTO_UPDATE: "1"
+    steps:
+      - uses: actions/checkout@v7
+      # Starting it takes minutes, so it does that during the build.
+      - name: Create the iPad Air 3 simulator
+        if: inputs.tests && inputs.oldest
+        run: |
+          xcrun simctl create "iPad Air (3rd generation)" "iPad Air (3rd generation)" "com.apple.CoreSimulator.SimRuntime.iOS-${SIMULATOR_OS//./-}"
+          xcrun simctl boot "iPad Air (3rd generation)"
+      - run: command -v xcodegen || brew install --quiet xcodegen
+      - name: Tests of the rules
+        run: swift test --package-path Packages/GameCore
+      - name: Build and static checks
+        run: scripts/build.sh sim
+      - name: Tests
+        if: inputs.tests
+        env:
+          DEVICE: ${{ inputs.oldest && 'iPad Air (3rd generation)' || inputs.device }}
+        run: scripts/watch_connections.sh scripts/build.sh test "$DEVICE"
+      - name: Collect screenshots
+        if: ${{ always() && inputs.tests }}
+        run: |
+          for result in build/*.xcresult; do
+            [ -e "$result" ] || continue
+            xcrun xcresulttool export attachments --path "$result" --output-path build/screenshots
+          done
+      - uses: actions/upload-artifact@v7
+        if: ${{ always() && inputs.tests }}
+        with:
+          name: screenshots
+          path: build/screenshots
+          if-no-files-found: ignore
+          retention-days: 7
+
+  ipa:
+    if: inputs.ipa
+    needs: app
+    runs-on: xcode-27
+    timeout-minutes: 20
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+      HOMEBREW_NO_AUTO_UPDATE: "1"
+    steps:
+      - uses: actions/checkout@v7
+      - run: command -v xcodegen || brew install --quiet xcodegen
+      - run: scripts/build.sh ipa
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ipa
+          path: build/*.ipa
+          if-no-files-found: error
+          retention-days: 7

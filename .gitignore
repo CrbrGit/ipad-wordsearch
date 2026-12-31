@@ -1,0 +1,10 @@
+.DS_Store
+.build/
+build/
+DerivedData/
+*.xcodeproj/
+*.ipa
+.work/
+.mac.env
+__pycache__/
+App/Info.plist
