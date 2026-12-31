@@ -10,7 +10,7 @@ struct PlayPage: View {
 
     var body: some View {
         let day = Day.number(), grid = Game.daily(day), saved = store.games["daily"], daily = saved?.day == day ? saved : nil, won = store.results.filter(\.won), isDone = won.contains { $0.day == day }
-        let theme = Theme(id: grid.theme), games = Level.allCases.compactMap { store.games[$0.rawValue] }, done = Set(won.map(\.theme))
+        let theme = Theme(id: grid.theme), games = Level.allCases.compactMap { store.games[$0.rawValue] }
         return ScrollView {
             VStack(spacing: 20) {
                 DailyCard(title: "Grid of the Day", subtitle: theme.name, state: isDone ? Text("Finished") : daily.map(state) ?? Text("Play"), isDone: isDone) {
@@ -42,7 +42,6 @@ struct PlayPage: View {
                                     Text(verbatim: theme.symbol).font(.largeTitle).accessibilityHidden(true)
                                     Text(theme.name).fontWeight(.semibold).multilineTextAlignment(.leading)
                                     Spacer(minLength: 0)
-                                    if done.contains(theme.id) { Image(systemName: "checkmark").foregroundStyle(.green).accessibilityLabel(Text("Finished")) }
                                 }
                                 .padding(.horizontal, 14).frame(minHeight: 66)
                                 .background(Color(uiColor: .tertiarySystemGroupedBackground), in: .rect(cornerRadius: 18))

@@ -10,7 +10,7 @@ struct Option: Identifiable {
 
 /// The settings, kept by the system and part of a backup.
 enum Settings {
-    private static let defaults: [String: Setting] = ["sounds": .flag(true), "showTimer": .flag(false)].merging(GameOptions.defaults) { $1 }
+    private static let defaults: [String: Setting] = ["sounds": .flag(true), "animations": .flag(true), "showTimer": .flag(false)].merging(GameOptions.defaults) { $1 }
 
     static func register(in store: UserDefaults = .standard) {
         store.register(defaults: defaults.compactMapValues { setting -> Any? in
@@ -39,6 +39,11 @@ enum Settings {
             }
         }
     }
+}
+
+/// As `withAnimation`, unless the player switched animations off. What the system asks for does not count: without them the games are hard to follow.
+@MainActor @discardableResult func animate<Result>(_ animation: Animation, _ change: () throws -> Result) rethrows -> Result {
+    try withAnimation(UserDefaults.standard.bool(forKey: "animations") ? animation : nil, change)
 }
 
 /// The colour of the table. The names are those in backups.
@@ -100,10 +105,12 @@ struct TableChoice: View {
 /// The switches, on the settings page and in the menu of a game.
 struct OptionToggles: View {
     @AppStorage("sounds") private var sounds = true
+    @AppStorage("animations") private var animations = true
     @AppStorage("showTimer") private var showsTimer = false
 
     var body: some View {
         Toggle("Sounds", isOn: $sounds).accessibilityIdentifier("option-sounds")
+        Toggle("Animations", isOn: $animations).accessibilityIdentifier("option-animations")
         Toggle("Show Timer", isOn: $showsTimer).accessibilityIdentifier("option-showTimer")
         ForEach(GameOptions.toggles) { OptionToggle(option: $0) }
     }

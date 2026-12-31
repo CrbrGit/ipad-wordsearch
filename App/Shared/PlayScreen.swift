@@ -50,7 +50,7 @@ struct PlayScreen: View {
     let session: Session
     @Environment(Navigator.self) private var navigator
     @Environment(\.scenePhase) private var phase
-    @Environment(\.accessibilityReduceMotion) private var reducesMotion
+    @AppStorage("animations") private var animations = true
     @AppStorage("showTimer") private var showsTimer = false
     @AppStorage("table") private var table = TableStyle.felt
     @State private var showsMenu = false
@@ -67,10 +67,10 @@ struct PlayScreen: View {
         .padding(.top, 6)
         .background(table.color.ignoresSafeArea())
         .overlay {
-            if let ending = session.ending, !reducesMotion { GeometryReader { CelebrationView(ending.celebration, size: $0.size) } }
+            if let ending = session.ending, animations { GeometryReader { CelebrationView(ending.celebration, size: $0.size) } }
         }
         .overlay(alignment: .bottom) { if let ending = session.ending, showsMessage { message(ending) } }
-        .animation(.spring(duration: 0.45), value: showsMessage)
+        .animation(animations ? .spring(duration: 0.45) : nil, value: showsMessage)
         .environment(\.colorScheme, table.isLight ? .light : .dark)
         .statusBarHidden()
         .persistentSystemOverlays(.hidden)
@@ -83,7 +83,7 @@ struct PlayScreen: View {
         .task(id: session.isOver) {
             showsMessage = false
             guard session.isOver else { return }
-            if !reducesMotion { try? await Task.sleep(for: .seconds(1.6)) }
+            if animations { try? await Task.sleep(for: .seconds(1.6)) }
             showsMessage = session.isOver
         }
         .onChange(of: phase) { if phase != .active, !session.isOver { session.changed() } }

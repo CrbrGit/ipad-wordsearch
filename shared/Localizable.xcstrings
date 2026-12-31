@@ -145,6 +145,22 @@
         }
       }
     },
+    "Animations": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Animations"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Animations"
+          }
+        }
+      }
+    },
     "Around the House": {
       "localizations": {
         "en": {
